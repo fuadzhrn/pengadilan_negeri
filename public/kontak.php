@@ -66,12 +66,23 @@ if ($query && mysqli_num_rows($query) > 0) {
                         </form>
                     </div>
 
-                    <div class="maps-placeholder mt-4">
-                        <div>
-                            <i class="bi bi-geo-alt"></i>
-                            Peta lokasi Pengadilan Negeri
+                    <?php if (!empty($kontak['maps_embed'])) : ?>
+                        <div class="map-embed-wrapper mt-4">
+                            <iframe
+                                src="<?php echo htmlspecialchars($kontak['maps_embed']); ?>"
+                                width="100%" height="350" style="border:0;"
+                                allowfullscreen="" loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Peta Lokasi Pengadilan Negeri"></iframe>
                         </div>
-                    </div>
+                    <?php else : ?>
+                        <div class="maps-placeholder mt-4">
+                            <div>
+                                <i class="bi bi-geo-alt"></i>
+                                Peta lokasi Pengadilan Negeri
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

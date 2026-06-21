@@ -1,18 +1,26 @@
+    <?php
+    require_once dirname(__DIR__) . '/config/koneksi.php';
+    $footer_kontak = null;
+    $footer_query = mysqli_query($koneksi, "SELECT * FROM kontak LIMIT 1");
+    if ($footer_query && mysqli_num_rows($footer_query) > 0) {
+        $footer_kontak = mysqli_fetch_assoc($footer_query);
+    }
+    ?>
     <footer class="footer-pn">
         <div class="container">
             <div class="row gy-4">
                 <div class="col-md-4">
-                    <h5 class="footer-brand"><i class="bi bi-bank2 me-2"></i>Pengadilan Negeri</h5>
+                    <h5 class="footer-brand"><i class="bi bi-bank2 me-2"></i><?php echo $footer_kontak ? htmlspecialchars($footer_kontak['nama_instansi']) : 'Pengadilan Negeri'; ?></h5>
                     <p class="mb-0">Sistem Informasi Layanan Pengadilan Negeri Berbasis Web. Memberikan kemudahan akses informasi layanan, jadwal sidang, pengaduan, dan pengumuman secara online.</p>
                 </div>
                 <div class="col-md-4">
                     <h6 class="footer-title">Alamat</h6>
-                    <p class="mb-1"><i class="bi bi-geo-alt-fill me-2"></i>Jl. Pengadilan No. 1, Kota Anda, Indonesia 12345</p>
+                    <p class="mb-1"><i class="bi bi-geo-alt-fill me-2"></i><?php echo $footer_kontak ? htmlspecialchars($footer_kontak['alamat']) : 'Jl. Pengadilan No. 1, Kota Anda, Indonesia 12345'; ?></p>
                 </div>
                 <div class="col-md-4">
                     <h6 class="footer-title">Kontak</h6>
-                    <p class="mb-1"><i class="bi bi-envelope-fill me-2"></i>info@pengadilannegeri.go.id</p>
-                    <p class="mb-1"><i class="bi bi-telephone-fill me-2"></i>(021) 1234-5678</p>
+                    <p class="mb-1"><i class="bi bi-envelope-fill me-2"></i><?php echo $footer_kontak ? htmlspecialchars($footer_kontak['email']) : 'info@pengadilannegeri.go.id'; ?></p>
+                    <p class="mb-1"><i class="bi bi-telephone-fill me-2"></i><?php echo $footer_kontak ? htmlspecialchars($footer_kontak['telepon']) : '(021) 1234-5678'; ?></p>
                 </div>
             </div>
             <hr class="footer-divider">

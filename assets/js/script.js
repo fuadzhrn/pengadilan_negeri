@@ -29,4 +29,24 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Preview gambar upload pengumuman
+    var inputGambar = document.getElementById('gambar');
+    var previewGambar = document.getElementById('previewGambar');
+    if (inputGambar && previewGambar) {
+        inputGambar.addEventListener('change', function () {
+            var file = inputGambar.files && inputGambar.files[0];
+            if (!file) {
+                previewGambar.style.display = 'none';
+                previewGambar.src = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                previewGambar.src = e.target.result;
+                previewGambar.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
 });

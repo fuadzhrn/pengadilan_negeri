@@ -146,6 +146,15 @@ main {
     margin-bottom: 0;
 }
 
+.page-subtitle {
+    color: var(--cream);
+    margin-bottom: 0;
+}
+
+.dashboard-content .page-subtitle {
+    color: #6c757d;
+}
+
 /* ==========================================================================
    Utility
    ========================================================================== */
@@ -172,6 +181,37 @@ main {
     background-color: var(--navy);
     border-color: var(--navy);
     color: var(--white);
+}
+
+.btn-navy {
+    background-color: var(--navy);
+    border: 1px solid var(--navy);
+    color: var(--white);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-navy:hover {
+    background-color: var(--navy-soft);
+    border-color: var(--navy-soft);
+    color: var(--white);
+}
+
+.btn-outline-gold {
+    background-color: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-gold:hover {
+    background-color: var(--gold);
+    color: var(--navy);
 }
 
 /* ==========================================================================
@@ -398,15 +438,19 @@ main {
     color: var(--gold);
 }
 
-.dashboard-wrapper {
+.dashboard-wrapper,
+.admin-wrapper,
+.user-wrapper {
     display: flex;
 }
 
-.dashboard-content {
+.dashboard-content,
+.content-wrapper {
     flex: 1;
     padding: 2rem;
     background-color: var(--gray-light);
     min-height: 100vh;
+    min-width: 0;
 }
 
 /* ==========================================================================
@@ -506,6 +550,18 @@ main {
     color: var(--navy);
 }
 
+.map-embed-wrapper {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(11, 31, 58, 0.08);
+    line-height: 0;
+}
+
+.map-embed-wrapper iframe {
+    display: block;
+    width: 100%;
+}
+
 /* ==========================================================================
    Dashboard: Page Title, Stat Card, Form Card
    ========================================================================== */
@@ -556,13 +612,37 @@ main {
     padding: 0.4em 0.75em;
 }
 
+.table-action {
+    white-space: nowrap;
+}
+
+.table-action .btn {
+    margin-right: 0.25rem;
+}
+
+.table-action .btn:last-child {
+    margin-right: 0;
+}
+
 /* ==========================================================================
    Responsive
    ========================================================================== */
 
 @media (max-width: 768px) {
+    .hero-section {
+        min-height: 70vh;
+    }
+
     .hero-content h1 {
         font-size: 1.85rem;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .page-header {
+        padding: 2.5rem 0;
     }
 
     .page-header h1 {
@@ -574,7 +654,23 @@ main {
         min-height: auto;
     }
 
-    .dashboard-wrapper {
+    .dashboard-wrapper,
+    .admin-wrapper,
+    .user-wrapper {
         flex-direction: column;
+    }
+
+    .dashboard-content,
+    .content-wrapper {
+        padding: 1.25rem;
+        min-height: auto;
+    }
+
+    .stat-card {
+        margin-bottom: 0;
+    }
+
+    .form-card {
+        padding: 1.25rem;
     }
 }
