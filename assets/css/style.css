@@ -612,6 +612,13 @@ main {
     padding: 0.4em 0.75em;
 }
 
+.badge-perbaikan { background: #ffead4; color: #743800; }
+.badge-perbaikan::before { content: '✎ '; }
+.surat-dokumen { padding: 1rem 0; border-bottom: 1px solid #dce1e8; }
+.surat-dokumen:last-child { border-bottom: 0; }
+.surat-dokumen a { overflow-wrap: anywhere; }
+.surat-perbaikan { background: #fff5e9; border-left: 4px solid #ac570a; }
+.surat-hasil { border-left: 4px solid var(--gold); }
 .aduan-page { min-width: 0; }
 .aduan-heading, .aduan-item {
     display: flex;

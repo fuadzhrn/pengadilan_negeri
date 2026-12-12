@@ -5,8 +5,9 @@ require dirname(__DIR__) . '/includes/navbar.php';
 require dirname(__DIR__) . '/config/koneksi.php';
 
 $data_layanan = [];
-$query = mysqli_query($koneksi, "SELECT l.*, (k.id_layanan IS NOT NULL OR TRIM(l.nama_layanan) = 'Pengaduan Masyarakat') AS untuk_pengaduan
+$query = mysqli_query($koneksi, "SELECT l.*, s.id_layanan AS layanan_surat, (k.id_layanan IS NOT NULL OR TRIM(l.nama_layanan) = 'Pengaduan Masyarakat') AS untuk_pengaduan
     FROM layanan l LEFT JOIN katalog_pengaduan k ON k.id_layanan = l.id_layanan
+    LEFT JOIN layanan_surat s ON s.id_layanan=l.id_layanan
     WHERE l.status = 'aktif' ORDER BY l.id_layanan ASC");
 if ($query && mysqli_num_rows($query) > 0) {
     while ($row = mysqli_fetch_assoc($query)) {
@@ -55,8 +56,8 @@ if ($query && mysqli_num_rows($query) > 0) {
                                             <?php echo htmlspecialchars($layanan['estimasi_waktu'] ?: '-'); ?>
                                         </li>
                                     </ul>
-                                    <a href="<?= BASE_URL . ($layanan['untuk_pengaduan'] ? '/user/buat-pengaduan.php' : '/auth/login-user.php') ?>" class="btn btn-gold mt-auto">
-                                        <i class="bi bi-send me-2"></i><?= $layanan['untuk_pengaduan'] ? 'Buat Pengaduan' : 'Ajukan Layanan' ?>
+                                    <a href="<?= BASE_URL . ($layanan['untuk_pengaduan'] ? '/user/buat-pengaduan.php' : '/user/ajukan-layanan.php?id_layanan=' . (int) $layanan['id_layanan']) ?>" class="btn btn-gold mt-auto">
+                                        <i class="bi bi-send me-2"></i><?= $layanan['untuk_pengaduan'] ? 'Buat Pengaduan' : ($layanan['layanan_surat'] ? 'Ajukan Surat Keterangan' : 'Ajukan Layanan') ?>
                                     </a>
                                 </div>
                             </div>

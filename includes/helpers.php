@@ -2,6 +2,8 @@
 
 function badgeStatusProses($status) {
     switch ($status) {
+        case 'Perlu Perbaikan':
+            return 'badge-perbaikan';
         case 'Diproses':
             return 'bg-primary';
         case 'Selesai':

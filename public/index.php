@@ -4,6 +4,7 @@ require dirname(__DIR__) . '/includes/header.php';
 require dirname(__DIR__) . '/includes/navbar.php';
 require dirname(__DIR__) . '/config/koneksi.php';
 
+$suratAktif = $koneksi->query("SELECT l.id_layanan FROM layanan l JOIN layanan_surat s USING (id_layanan) WHERE l.status='aktif' ORDER BY l.id_layanan LIMIT 1")->fetch_row();
 $pengumuman_terbaru = [];
 $query = mysqli_query($koneksi, "SELECT * FROM pengumuman WHERE status = 'publish' ORDER BY tanggal_publish DESC LIMIT 3");
 if ($query && mysqli_num_rows($query) > 0) {
@@ -83,8 +84,12 @@ if ($query && mysqli_num_rows($query) > 0) {
                     <div class="service-card">
                         <i class="bi bi-file-earmark-text service-icon"></i>
                         <h5>Permohonan Surat Keterangan</h5>
-                        <p>Ajukan permohonan surat keterangan secara online dengan proses yang mudah.</p>
-                        <a href="<?php echo BASE_URL; ?>/public/layanan.php" class="btn btn-sm btn-gold mt-2">Selengkapnya</a>
+                        <p>Ajukan permohonan surat keterangan dan unduh surat hasil melalui akun Anda.</p>
+                        <?php if ($suratAktif): ?>
+                            <a href="<?= BASE_URL ?>/user/ajukan-layanan.php?id_layanan=<?= (int) $suratAktif[0] ?>" class="btn btn-sm btn-gold mt-2">Ajukan Surat Keterangan</a>
+                        <?php else: ?>
+                            <span class="text-muted">Layanan belum tersedia.</span>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">

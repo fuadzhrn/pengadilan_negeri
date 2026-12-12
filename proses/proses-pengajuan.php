@@ -32,6 +32,11 @@ if ($layanan['untuk_pengaduan']) {
     exit;
 }
 
+if ($koneksi->execute_query('SELECT id_layanan FROM layanan_surat WHERE id_layanan=?', [$id_layanan])->num_rows) {
+    header('Location: ' . BASE_URL . '/user/ajukan-layanan.php?id_layanan=' . $id_layanan);
+    exit;
+}
+
 // Validasi upload dokumen (opsional)
 $nama_dokumen = null;
 $file_dokumen = null;
@@ -76,7 +81,7 @@ if (isset($_FILES['dokumen']) && $_FILES['dokumen']['error'] !== UPLOAD_ERR_NO_F
 $tanggal_kode = date('Ymd');
 $prefix_kode = "PNG-{$tanggal_kode}-";
 
-$stmt = mysqli_prepare($koneksi, "SELECT COUNT(*) AS total FROM pengajuan_layanan WHERE kode_pengajuan LIKE CONCAT(?, '%')");
+$stmt = mysqli_prepare($koneksi, "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(kode_pengajuan, '-', -1) AS UNSIGNED)), 0) AS total FROM pengajuan_layanan WHERE kode_pengajuan LIKE CONCAT(?, '%')");
 mysqli_stmt_bind_param($stmt, "s", $prefix_kode);
 mysqli_stmt_execute($stmt);
 $total_hari_ini = (int) mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['total'];

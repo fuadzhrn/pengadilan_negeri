@@ -43,6 +43,9 @@ $_SESSION['role'] = $user['role'];
 $_SESSION['status'] = $user['status'];
 
 $tujuan = !empty($_SESSION['lanjut_pengaduan']) ? '/user/buat-pengaduan.php' : '/user/dashboard.php';
-unset($_SESSION['lanjut_pengaduan']);
+if (!empty($_SESSION['lanjut_layanan'])) {
+    $tujuan = '/user/ajukan-layanan.php?id_layanan=' . (int) $_SESSION['lanjut_layanan'];
+}
+unset($_SESSION['lanjut_pengaduan'], $_SESSION['lanjut_layanan']);
 header('Location: ' . BASE_URL . $tujuan);
 exit;

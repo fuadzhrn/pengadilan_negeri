@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/includes/pengaduan.php';
 if (!isLoggedIn()) {
+    unset($_SESSION['lanjut_layanan']);
     $_SESSION['lanjut_pengaduan'] = true;
     tujuanAduan('/auth/login-user.php');
 }
