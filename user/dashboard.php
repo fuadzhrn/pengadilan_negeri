@@ -31,7 +31,7 @@ $total_pengaduan = (int) mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['tota
 mysqli_stmt_close($stmt);
 
 $pengajuan_terbaru = [];
-$stmt = mysqli_prepare($koneksi, "SELECT pl.kode_pengajuan, pl.tanggal_pengajuan, pl.status_pengajuan, l.nama_layanan
+$stmt = mysqli_prepare($koneksi, "SELECT pl.id_pengajuan, pl.kode_pengajuan, pl.tanggal_pengajuan, pl.status_pengajuan, l.nama_layanan
     FROM pengajuan_layanan pl
     JOIN layanan l ON pl.id_layanan = l.id_layanan
     WHERE pl.id_user = ?
@@ -135,7 +135,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                         <td><?php echo htmlspecialchars($p['nama_layanan']); ?></td>
                                         <td><?php echo htmlspecialchars(date('d-m-Y', strtotime($p['tanggal_pengajuan']))); ?></td>
                                         <td><span class="badge status-badge <?php echo badgeStatusProses($p['status_pengajuan']); ?>"><?php echo htmlspecialchars($p['status_pengajuan']); ?></span></td>
-                                        <td><a href="<?php echo BASE_URL; ?>/user/status-pengajuan.php" class="btn btn-sm btn-gold">Detail</a></td>
+                                        <td><a href="<?php echo BASE_URL; ?>/user/detail-pengajuan.php?id=<?= (int) $p['id_pengajuan'] ?>" class="btn btn-sm btn-gold">Detail</a></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>

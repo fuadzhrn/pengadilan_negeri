@@ -1,5 +1,10 @@
 <?php
 require_once dirname(__DIR__) . '/config/auth.php';
+$pilihan = (int) ($_GET['id_layanan'] ?? 0);
+if (!isLoggedIn() && $pilihan > 0) {
+    unset($_SESSION['lanjut_pengaduan']);
+    $_SESSION['lanjut_layanan'] = $pilihan;
+}
 requireRole('user', '/auth/login-user.php');
 require_once dirname(__DIR__) . '/config/koneksi.php';
 
@@ -12,15 +17,21 @@ $user_data = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
 $daftar_layanan = [];
-$result = mysqli_query($koneksi, "SELECT l.id_layanan, l.nama_layanan FROM layanan l
+$result = mysqli_query($koneksi, "SELECT l.id_layanan, l.nama_layanan, l.persyaratan, s.dokumen_wajib, s.dokumen_opsional FROM layanan l
+    LEFT JOIN layanan_surat s USING(id_layanan)
     LEFT JOIN katalog_pengaduan k ON k.id_layanan = l.id_layanan
     WHERE l.status = 'aktif' AND NOT (k.id_layanan IS NOT NULL OR TRIM(l.nama_layanan) = 'Pengaduan Masyarakat') ORDER BY l.nama_layanan ASC");
 if ($result) {
     while ($row = mysqli_fetch_assoc($result)) {
-        $daftar_layanan[] = $row;
+        $daftar_layanan[$row['id_layanan']] = $row;
     }
 }
 
+$layananSurat = $daftar_layanan[$pilihan] ?? null;
+if ($layananSurat && $layananSurat['dokumen_wajib'] !== null) {
+    require dirname(__DIR__) . '/includes/form-surat.php';
+    exit;
+}
 $page_title = "Ajukan Layanan";
 require dirname(__DIR__) . '/includes/header.php';
 ?>
@@ -47,9 +58,9 @@ require dirname(__DIR__) . '/includes/header.php';
                     <div class="mb-3">
                         <label for="id_layanan" class="form-label">Pilih Layanan</label>
                         <select class="form-select" id="id_layanan" name="id_layanan" required>
-                            <option value="" selected disabled>-- Pilih Layanan --</option>
+                            <option value="" <?= isset($daftar_layanan[$pilihan]) ? '' : 'selected' ?> disabled>-- Pilih Layanan --</option>
                             <?php foreach ($daftar_layanan as $layanan) : ?>
-                                <option value="<?php echo (int) $layanan['id_layanan']; ?>"><?php echo htmlspecialchars($layanan['nama_layanan']); ?></option>
+                                <option value="<?= (int) $layanan['id_layanan'] ?>" <?= $pilihan === (int) $layanan['id_layanan'] ? 'selected' : '' ?> data-surat="<?= $layanan['dokumen_wajib'] !== null ? 1 : 0 ?>"><?php echo htmlspecialchars($layanan['nama_layanan']); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

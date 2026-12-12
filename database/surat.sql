@@ -31,6 +31,12 @@ CREATE TABLE IF NOT EXISTS berkas_surat (
     FOREIGN KEY (dokumen_lama) REFERENCES dokumen_pengajuan(id_dokumen) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS penggantian_berkas (
+    id_berkas INT PRIMARY KEY,
+    diganti_pada DATETIME NOT NULL,
+    FOREIGN KEY (id_berkas) REFERENCES berkas_surat(id_berkas) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 START TRANSACTION;
 INSERT IGNORE INTO layanan_surat (id_layanan,dokumen_wajib,dokumen_opsional)
 SELECT id_layanan, CONCAT('Identitas pemohon', CHAR(10), 'Dokumen pendukung'), ''

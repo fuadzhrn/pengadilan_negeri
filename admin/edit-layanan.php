@@ -11,6 +11,8 @@ mysqli_stmt_execute($stmt);
 $layanan = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
+require_once dirname(__DIR__) . '/includes/surat.php';
+$configSurat = $koneksi->execute_query('SELECT * FROM layanan_surat WHERE id_layanan=?', [$id_layanan])->fetch_assoc();
 $page_title = "Edit Layanan";
 require dirname(__DIR__) . '/includes/header.php';
 ?>
@@ -19,6 +21,7 @@ require dirname(__DIR__) . '/includes/header.php';
     <?php require dirname(__DIR__) . '/includes/sidebar-admin.php'; ?>
 
     <div class="dashboard-content">
+        <?php if (isset($_SESSION['success'])): ?><p class="alert alert-success"><?= hSurat($_SESSION['success']) ?></p><?php unset($_SESSION['success']); endif; ?>
         <?php if (isset($_SESSION['error'])) : ?>
             <div class="alert alert-danger alert-auto-hide"><?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?></div>
         <?php endif; ?>
@@ -65,6 +68,19 @@ require dirname(__DIR__) . '/includes/header.php';
                     <a href="<?php echo BASE_URL; ?>/admin/layanan.php" class="btn btn-outline-secondary">Batal</a>
                 </form>
             </div>
+            <?php if ($configSurat): ?>
+                <form method="post" action="<?= BASE_URL ?>/proses/syarat-surat.php" class="form-card mt-4">
+                    <h3 class="h5">Dokumen permohonan surat</h3>
+                    <p>Satu nama dokumen per baris. Daftar ini berlaku untuk permohonan baru.</p>
+                    <input type="hidden" name="id_layanan" value="<?= $id_layanan ?>">
+                    <input type="hidden" name="token" value="<?= tokenSurat() ?>">
+                    <?php foreach (['dokumen_wajib'=>'Dokumen wajib','dokumen_opsional'=>'Dokumen opsional'] as $key=>$label): ?>
+                        <label class="form-label" for="<?= $key ?>"><?= $label ?></label>
+                        <textarea class="form-control mb-3" name="<?= $key ?>" id="<?= $key ?>" rows="3"><?= hSurat($configSurat[$key]) ?></textarea>
+                    <?php endforeach; ?>
+                    <button class="btn btn-gold">Simpan daftar dokumen</button>
+                </form>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>

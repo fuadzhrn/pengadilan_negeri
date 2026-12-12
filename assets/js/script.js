@@ -40,6 +40,33 @@ document.addEventListener('DOMContentLoaded', function () {
         perbaruiSyaratTanggapan();
     }
 
+    var layanan = document.getElementById('id_layanan');
+    if (layanan) {
+        layanan.addEventListener('change', function () {
+            if (layanan.selectedOptions[0].dataset.surat === '1') {
+                window.location.assign('ajukan-layanan.php?id_layanan=' + encodeURIComponent(layanan.value));
+            }
+        });
+    }
+
+    var pemeriksaan = document.getElementById('pemeriksaan-surat');
+    if (pemeriksaan) {
+        function tampilkanAlasan() {
+            var jumlah = 0;
+            pemeriksaan.querySelectorAll('[data-pilih-berkas]').forEach(function (pilihan) {
+                var alasan = document.getElementById('alasan-' + pilihan.value);
+                alasan.parentElement.hidden = !pilihan.checked;
+                alasan.required = pilihan.checked;
+                if (pilihan.checked) jumlah++;
+            });
+            var tombol = pemeriksaan.querySelector('button');
+            tombol.disabled = jumlah === 0;
+            tombol.textContent = jumlah ? 'Minta perbaikan (' + jumlah + ' dokumen)' : 'Minta perbaikan';
+        }
+        pemeriksaan.addEventListener('change', tampilkanAlasan);
+        tampilkanAlasan();
+    }
+
     // Preview gambar upload pengumuman
     var inputGambar = document.getElementById('gambar');
     var previewGambar = document.getElementById('previewGambar');

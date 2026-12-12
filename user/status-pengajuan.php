@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/config/koneksi.php';
 require_once dirname(__DIR__) . '/includes/helpers.php';
 
 $id_user = $_SESSION['id_user'];
-$status_options = ['Menunggu Verifikasi', 'Diproses', 'Selesai', 'Ditolak'];
+$status_options = ['Menunggu Verifikasi', 'Diproses', 'Perlu Perbaikan', 'Selesai', 'Ditolak'];
 $status_filter = $_GET['status'] ?? '';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = '';
@@ -33,22 +33,6 @@ while ($row = mysqli_fetch_assoc($result)) {
     $data_pengajuan[] = $row;
 }
 mysqli_stmt_close($stmt);
-
-// Ambil dokumen pendukung untuk setiap pengajuan
-$dokumen_map = [];
-if (!empty($data_pengajuan)) {
-    $ids = array_column($data_pengajuan, 'id_pengajuan');
-    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $types = str_repeat('i', count($ids));
-    $stmt = mysqli_prepare($koneksi, "SELECT id_pengajuan, nama_dokumen, file_dokumen FROM dokumen_pengajuan WHERE id_pengajuan IN ($placeholders)");
-    mysqli_stmt_bind_param($stmt, $types, ...$ids);
-    mysqli_stmt_execute($stmt);
-    $docResult = mysqli_stmt_get_result($stmt);
-    while ($doc = mysqli_fetch_assoc($docResult)) {
-        $dokumen_map[$doc['id_pengajuan']] = $doc;
-    }
-    mysqli_stmt_close($stmt);
-}
 
 $page_title = "Status Pengajuan";
 require dirname(__DIR__) . '/includes/header.php';
@@ -104,10 +88,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php $no = 1; foreach ($data_pengajuan as $p) :
-                                    $modal_id = 'modalDetail' . $p['id_pengajuan'];
-                                    $dokumen = $dokumen_map[$p['id_pengajuan']] ?? null;
-                                ?>
+                                <?php $no = 1; foreach ($data_pengajuan as $p) : ?>
                                     <tr>
                                         <td><?php echo $no++; ?></td>
                                         <td><?php echo htmlspecialchars($p['kode_pengajuan']); ?></td>
@@ -116,50 +97,9 @@ require dirname(__DIR__) . '/includes/header.php';
                                         <td><span class="badge status-badge <?php echo badgeStatusProses($p['status_pengajuan']); ?>"><?php echo htmlspecialchars($p['status_pengajuan']); ?></span></td>
                                         <td><?php echo htmlspecialchars($p['catatan_admin'] ?: '-'); ?></td>
                                         <td>
-                                            <button type="button" class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#<?php echo $modal_id; ?>">Detail</button>
+                                            <a class="btn btn-sm btn-gold" href="detail-pengajuan.php?id=<?= (int) $p['id_pengajuan'] ?>">Detail</a>
                                         </td>
                                     </tr>
-
-                                    <!-- Modal Detail Pengajuan -->
-                                    <div class="modal fade" id="<?php echo $modal_id; ?>" tabindex="-1" aria-hidden="true">
-                                        <div class="modal-dialog modal-dialog-centered">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-navy text-white">
-                                                    <h5 class="modal-title text-white">Detail Pengajuan</h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <table class="table table-borderless mb-0">
-                                                        <tr><th width="40%">Kode Pengajuan</th><td><?php echo htmlspecialchars($p['kode_pengajuan']); ?></td></tr>
-                                                        <tr><th>Nama Layanan</th><td><?php echo htmlspecialchars($p['nama_layanan']); ?></td></tr>
-                                                        <tr><th>Nama Pemohon</th><td><?php echo htmlspecialchars($p['nama_pemohon']); ?></td></tr>
-                                                        <tr><th>Nomor Identitas</th><td><?php echo htmlspecialchars($p['no_identitas'] ?: '-'); ?></td></tr>
-                                                        <tr><th>Nomor HP</th><td><?php echo htmlspecialchars($p['no_hp']); ?></td></tr>
-                                                        <tr><th>Alamat</th><td><?php echo htmlspecialchars($p['alamat']); ?></td></tr>
-                                                        <tr><th>Keterangan</th><td><?php echo nl2br(htmlspecialchars($p['keterangan'])); ?></td></tr>
-                                                        <tr><th>Status</th><td><span class="badge status-badge <?php echo badgeStatusProses($p['status_pengajuan']); ?>"><?php echo htmlspecialchars($p['status_pengajuan']); ?></span></td></tr>
-                                                        <tr><th>Catatan Admin</th><td><?php echo htmlspecialchars($p['catatan_admin'] ?: '-'); ?></td></tr>
-                                                        <tr><th>Tanggal Pengajuan</th><td><?php echo htmlspecialchars(date('d-m-Y H:i', strtotime($p['tanggal_pengajuan']))); ?></td></tr>
-                                                        <tr>
-                                                            <th>Dokumen</th>
-                                                            <td>
-                                                                <?php if ($dokumen) : ?>
-                                                                    <a href="<?php echo BASE_URL; ?>/uploads/dokumen/<?php echo htmlspecialchars($dokumen['file_dokumen']); ?>" target="_blank">
-                                                                        <?php echo htmlspecialchars($dokumen['nama_dokumen']); ?>
-                                                                    </a>
-                                                                <?php else : ?>
-                                                                    -
-                                                                <?php endif; ?>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>

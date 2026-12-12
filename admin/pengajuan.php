@@ -4,7 +4,7 @@ requireRole('admin', '/auth/login-admin.php');
 require_once dirname(__DIR__) . '/config/koneksi.php';
 require_once dirname(__DIR__) . '/includes/helpers.php';
 
-$status_options = ['Menunggu Verifikasi', 'Diproses', 'Selesai', 'Ditolak'];
+$status_options = ['Menunggu Verifikasi', 'Diproses', 'Perlu Perbaikan', 'Selesai', 'Ditolak'];
 $status_filter = $_GET['status'] ?? '';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = '';

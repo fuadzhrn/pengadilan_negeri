@@ -15,6 +15,12 @@ mysqli_stmt_execute($stmt);
 $pengajuan = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
+if ($pengajuan && $koneksi->execute_query('SELECT 1 FROM proses_surat WHERE id_pengajuan=?', [$id_pengajuan])->num_rows) {
+    require_once dirname(__DIR__) . '/includes/surat.php';
+    $petugas = true;
+    require dirname(__DIR__) . '/includes/detail-surat.php';
+    exit;
+}
 $dokumen = null;
 if ($pengajuan) {
     $stmt = mysqli_prepare($koneksi, "SELECT * FROM dokumen_pengajuan WHERE id_pengajuan = ? LIMIT 1");
@@ -68,7 +74,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                     <th>Dokumen Pendukung</th>
                                     <td>
                                         <?php if ($dokumen) : ?>
-                                            <a href="<?php echo BASE_URL; ?>/uploads/dokumen/<?php echo htmlspecialchars($dokumen['file_dokumen']); ?>" target="_blank">
+                                            <a href="<?php echo BASE_URL; ?>/proses/berkas-pengajuan.php?jenis=lama&amp;id=<?= (int) $dokumen['id_dokumen'] ?>" target="_blank">
                                                 <i class="bi bi-file-earmark-arrow-down me-1"></i>Lihat Dokumen
                                             </a>
                                         <?php else : ?>
