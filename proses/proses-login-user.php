@@ -42,5 +42,7 @@ $_SESSION['email'] = $user['email'];
 $_SESSION['role'] = $user['role'];
 $_SESSION['status'] = $user['status'];
 
-header('Location: ' . BASE_URL . '/user/dashboard.php');
+$tujuan = !empty($_SESSION['lanjut_pengaduan']) ? '/user/buat-pengaduan.php' : '/user/dashboard.php';
+unset($_SESSION['lanjut_pengaduan']);
+header('Location: ' . BASE_URL . $tujuan);
 exit;

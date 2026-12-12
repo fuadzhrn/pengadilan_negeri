@@ -12,7 +12,9 @@ $user_data = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 mysqli_stmt_close($stmt);
 
 $daftar_layanan = [];
-$result = mysqli_query($koneksi, "SELECT id_layanan, nama_layanan FROM layanan WHERE status = 'aktif' ORDER BY nama_layanan ASC");
+$result = mysqli_query($koneksi, "SELECT l.id_layanan, l.nama_layanan FROM layanan l
+    LEFT JOIN katalog_pengaduan k ON k.id_layanan = l.id_layanan
+    WHERE l.status = 'aktif' AND NOT (k.id_layanan IS NOT NULL OR TRIM(l.nama_layanan) = 'Pengaduan Masyarakat') ORDER BY l.nama_layanan ASC");
 if ($result) {
     while ($row = mysqli_fetch_assoc($result)) {
         $daftar_layanan[] = $row;

@@ -19,6 +19,19 @@ if ($id_layanan === '' || $nama_pemohon === '' || $no_hp === '' || $alamat === '
 
 $id_layanan = (int) $id_layanan;
 
+$layanan = $koneksi->execute_query("SELECT l.status, (k.id_layanan IS NOT NULL OR TRIM(l.nama_layanan) = 'Pengaduan Masyarakat') AS untuk_pengaduan
+    FROM layanan l LEFT JOIN katalog_pengaduan k ON k.id_layanan = l.id_layanan
+    WHERE l.id_layanan = ?", [$id_layanan])->fetch_assoc();
+if (!$layanan || $layanan['status'] !== 'aktif') {
+    $_SESSION['error'] = 'Layanan ini sudah tidak tersedia.';
+    header('Location: ' . BASE_URL . '/user/ajukan-layanan.php');
+    exit;
+}
+if ($layanan['untuk_pengaduan']) {
+    header('Location: ' . BASE_URL . '/user/buat-pengaduan.php');
+    exit;
+}
+
 // Validasi upload dokumen (opsional)
 $nama_dokumen = null;
 $file_dokumen = null;

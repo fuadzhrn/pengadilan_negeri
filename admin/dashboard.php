@@ -99,11 +99,11 @@ require dirname(__DIR__) . '/includes/header.php';
                 </div>
             </div>
             <div class="col-md-4 col-lg-3">
-                <div class="stat-card">
+                <a href="<?= BASE_URL ?>/admin/pengaduan.php?status=Semua" class="stat-card d-block text-decoration-none">
                     <i class="bi bi-megaphone stat-icon"></i>
                     <p class="stat-value mt-2"><?php echo $total_pengaduan; ?></p>
                     <p class="stat-label">Total Pengaduan</p>
-                </div>
+                </a>
             </div>
             <div class="col-md-4 col-lg-3">
                 <div class="stat-card">

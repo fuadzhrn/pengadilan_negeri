@@ -92,7 +92,7 @@ if ($query && mysqli_num_rows($query) > 0) {
                         <i class="bi bi-megaphone service-icon"></i>
                         <h5>Pengaduan Masyarakat</h5>
                         <p>Sampaikan pengaduan terkait pelayanan pengadilan secara cepat dan transparan.</p>
-                        <a href="<?php echo BASE_URL; ?>/public/layanan.php" class="btn btn-sm btn-gold mt-2">Selengkapnya</a>
+                        <a href="<?= BASE_URL ?>/user/buat-pengaduan.php" class="btn btn-sm btn-gold mt-2">Buat Pengaduan</a>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">

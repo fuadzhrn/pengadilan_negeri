@@ -29,6 +29,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    var statusAduan = document.getElementById('status-aduan');
+    if (statusAduan) {
+        function perbaruiSyaratTanggapan() {
+            var selesai = statusAduan.value === 'Selesai';
+            document.getElementById('jawaban').required = selesai;
+            document.getElementById('petunjuk-selesai').hidden = !selesai;
+        }
+        statusAduan.addEventListener('change', perbaruiSyaratTanggapan);
+        perbaruiSyaratTanggapan();
+    }
+
     // Preview gambar upload pengumuman
     var inputGambar = document.getElementById('gambar');
     var previewGambar = document.getElementById('previewGambar');

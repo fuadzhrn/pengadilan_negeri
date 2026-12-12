@@ -612,6 +612,30 @@ main {
     padding: 0.4em 0.75em;
 }
 
+.aduan-page { min-width: 0; }
+.aduan-heading, .aduan-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.aduan-heading { margin-bottom: 1.5rem; }
+.aduan-back { display: inline-block; margin-bottom: 1rem; color: var(--navy-soft); }
+.aduan-form { max-width: 52rem; }
+.aduan-item { padding: 1rem 0; border-top: 1px solid #dce1e8; color: var(--navy); overflow-wrap: anywhere; }
+.aduan-item:hover strong { text-decoration: underline; }
+.aduan-jawaban { border-left: 4px solid var(--gold); }
+.aduan-teks { white-space: pre-wrap; overflow-wrap: anywhere; }
+.aduan-timeline { list-style: none; padding-left: 1rem; margin: 1rem 0 0 .4rem; border-left: 2px solid #dce1e8; }
+.aduan-timeline li { position: relative; padding-bottom: 1rem; }
+.aduan-timeline li:last-child { padding-bottom: 0; }
+.aduan-timeline li::before {
+    content: ''; position: absolute; top: .45rem; left: -1.34rem;
+    width: .55rem; height: .55rem; border-radius: 50%; background: var(--navy-soft);
+}
+.aduan-timeline small { display: block; color: #536174; }
+
 .table-action {
     white-space: nowrap;
 }
