@@ -11,6 +11,8 @@ $p = $koneksi->execute_query($sql,$params)->fetch_assoc();
 if (!$p) { http_response_code(404); exit('Pengajuan tidak ditemukan.'); }
 $surat = $p['versi'] !== null;
 $status = $p['status_pengajuan'];
+$terkirim = $status === 'Selesai' && $p['nama_hasil'] !== null;
+$penyerahan = $petugas && ($status === 'Diproses' || ($status === 'Selesai' && !$terkirim));
 $review = $petugas && in_array($status, ['Menunggu Verifikasi','Diproses'], true);
 $berkas = $koneksi->execute_query('SELECT b.id_berkas,b.label,b.nama_file,b.dokumen_lama,b.alasan_perbaikan,
     d.nama_dokumen,g.diganti_pada FROM berkas_surat b LEFT JOIN dokumen_pengajuan d ON d.id_dokumen=b.dokumen_lama
@@ -26,7 +28,9 @@ require __DIR__ . '/header.php';
     <main class="dashboard-content">
         <a href="<?= $petugas ? 'pengajuan.php' : 'status-pengajuan.php' ?>">← Daftar pengajuan</a>
         <h1 class="page-title mt-3"><?= hSurat($page_title) ?></h1>
-        <p><?= hSurat($p['kode_pengajuan']) ?> · <span class="badge <?= badgeStatusProses($status) ?>"><?= hSurat($status) ?></span></p>
+        <p><?= hSurat($p['kode_pengajuan']) ?>
+            <?php if (!$terkirim): ?> · <span class="badge <?= badgeStatusProses($status) ?>"><?= hSurat($status) ?></span><?php endif; ?>
+        </p>
         <?php foreach (['error'=>'danger','success'=>'success'] as $k=>$warna): if (isset($_SESSION[$k])): ?>
             <p class="alert alert-<?= $warna ?>" role="status"><?= hSurat($_SESSION[$k]) ?></p>
         <?php unset($_SESSION[$k]); endif; endforeach; ?>
@@ -50,13 +54,7 @@ require __DIR__ . '/header.php';
                 <button class="btn btn-gold mt-3" name="aksi" value="ganti">Kirim perbaikan</button>
             </form>
         <?php endif; ?>
-        <?php if ($p['nama_hasil'] && $status === 'Selesai'): ?>
-            <section class="form-card surat-hasil mb-4">
-                <h2 class="h5">Surat hasil</h2>
-                <p><?= hSurat($p['nama_hasil']) ?> · <?= hSurat($p['selesai_pada']) ?></p>
-                <a class="btn btn-gold" href="<?= $unduh ?>?jenis=hasil&amp;id=<?= $id ?>">Unduh surat hasil</a>
-            </section>
-        <?php endif; ?>
+        <?php if ($terkirim && !$petugas) { require __DIR__ . '/kartu-surat-hasil.php'; } ?>
 
         <div class="row g-4">
             <div class="<?= $petugas ? 'col-lg-7' : 'col-xl-9' ?>">
@@ -102,19 +100,34 @@ require __DIR__ . '/header.php';
                     </dl>
                 </section>
             </div>
-            <?php if ($review || ($petugas && $status === 'Selesai' && !$p['nama_hasil'])): ?>
+            <?php if ($terkirim && $petugas): ?>
+                <div class="col-lg-5"><?php require __DIR__ . '/kartu-surat-hasil.php'; ?></div>
+            <?php elseif ($review || $penyerahan): ?>
                 <div class="col-lg-5">
                     <form class="form-card" method="post" action="<?= $aksi ?>" enctype="multipart/form-data">
-                        <h2 class="h5">Tindak lanjut</h2>
+                        <h2 class="h5"><?= $penyerahan ? 'Penyerahan surat' : 'Tindak lanjut' ?></h2>
+                        <?php if ($penyerahan): ?>
+                            <p class="surat-penerima">Pemohon <strong><?= hSurat($p['nama_pemohon']) ?></strong><br><?= hSurat($p['kode_pengajuan']) ?></p>
+                        <?php endif; ?>
                         <?php require __DIR__ . '/input-versi-surat.php'; ?>
                         <label class="form-label" for="catatan">Catatan untuk pemohon</label>
                         <textarea class="form-control mb-3" id="catatan" name="catatan" rows="3"><?= hSurat($p['catatan_admin']) ?></textarea>
                         <?php if ($status === 'Menunggu Verifikasi'): ?>
                             <button class="btn btn-gold" name="aksi" value="proses">Proses permohonan</button>
                         <?php else: ?>
-                            <label for="hasil" class="form-label">Surat hasil (PDF · maksimal 2 MB)</label>
-                            <input class="form-control mb-3" id="hasil" name="hasil" type="file" accept=".pdf" required>
-                            <button class="btn btn-gold" name="aksi" value="selesai">Selesaikan dan kirim surat</button>
+                            <div class="surat-pemilih" id="pemilih-surat">
+                                <label for="hasil" class="form-label">Surat hasil · PDF, maksimal 2 MB</label>
+                                <input class="form-control" id="hasil" name="hasil" type="file" accept=".pdf,application/pdf" aria-describedby="info-pdf" required>
+                                <span id="nama-pdf" class="surat-nama-file" hidden></span>
+                                <div class="surat-aksi-file" hidden>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="pilih-pdf">Pilih PDF</button>
+                                    <a id="pratinjau-pdf" target="_blank" rel="noopener" hidden>Pratinjau PDF <span aria-hidden="true">↗</span></a>
+                                </div>
+                                <span class="text-danger small" id="info-pdf" aria-live="polite"></span>
+                            </div>
+                            <p class="small text-muted mt-3">Setelah dikirim, pemohon dapat mengunduh surat melalui akunnya.</p>
+                            <button class="btn btn-gold surat-tombol" id="kirim-pdf" name="aksi" value="selesai" disabled>Selesaikan dan kirim ke pemohon</button>
+                            <noscript><button class="btn btn-gold surat-tombol" name="aksi" value="selesai">Selesaikan dan kirim ke pemohon</button></noscript>
                         <?php endif; ?>
                         <?php if ($review): ?><button class="btn btn-outline-secondary mt-2" name="aksi" value="tolak" formnovalidate>Tolak permohonan</button><?php endif; ?>
                     </form>

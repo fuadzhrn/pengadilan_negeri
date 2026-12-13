@@ -618,7 +618,18 @@ main {
 .surat-dokumen:last-child { border-bottom: 0; }
 .surat-dokumen a { overflow-wrap: anywhere; }
 .surat-perbaikan { background: #fff5e9; border-left: 4px solid #ac570a; }
-.surat-hasil { border-left: 4px solid var(--gold); }
+.surat-hasil { max-width: 54rem; border-left: 4px solid var(--gold); }
+.surat-penerima, .surat-nama-file { overflow-wrap: anywhere; }
+.surat-penerima { border-left: 3px solid var(--gold); padding-left: .85rem; }
+.surat-nama-file { color: var(--navy); font-weight: 600; }
+.surat-pemilih { padding: 1rem; border: 1px solid #dce1e8; border-radius: .5rem; }
+.surat-pemilih .surat-nama-file:not([hidden]) { display: block; margin: .25rem 0 .75rem; }
+.surat-aksi-file:not([hidden]) { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.surat-aksi-file a { color: var(--navy-soft); text-decoration: underline; }
+#kirim-pdf:disabled { opacity: .6; }
+@media (max-width: 768px) {
+    .surat-tombol { width: 100%; }
+}
 .aduan-page { min-width: 0; }
 .aduan-heading, .aduan-item {
     display: flex;

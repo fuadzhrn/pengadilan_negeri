@@ -38,6 +38,7 @@ if (!in_array($b['mime'], ['application/pdf','image/png','image/jpeg'], true)) {
 header('Content-Type: ' . $b['mime']);
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
-$disposisi = $jenis === 'hasil' ? 'attachment' : 'inline';
+$bukaPetugas = getUserRole() === 'admin' && ($_GET['mode'] ?? '') === 'buka';
+$disposisi = $jenis === 'hasil' && !$bukaPetugas ? 'attachment' : 'inline';
 header("Content-Disposition: " . $disposisi . "; filename*=UTF-8''" . rawurlencode($b['nama'] ?? 'dokumen'));
 if ($b['isi'] !== null) { echo $b['isi']; } else { readfile($path); }

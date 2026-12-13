@@ -67,6 +67,55 @@ document.addEventListener('DOMContentLoaded', function () {
         tampilkanAlasan();
     }
 
+    var panelPdf = document.getElementById('pemilih-surat');
+    if (panelPdf) {
+        var berkasPdf = document.getElementById('hasil');
+        var pilihPdf = document.getElementById('pilih-pdf');
+        var pratinjau = document.getElementById('pratinjau-pdf');
+        var kirimPdf = document.getElementById('kirim-pdf');
+        var namaPdf = document.getElementById('nama-pdf');
+        var infoPdf = document.getElementById('info-pdf');
+        var urlPdf = null;
+
+        async function perbaruiPdf() {
+            var file = berkasPdf.files[0];
+            if (urlPdf) URL.revokeObjectURL(urlPdf);
+            urlPdf = null;
+            pratinjau.removeAttribute('href');
+            pratinjau.hidden = true;
+            kirimPdf.disabled = true;
+            namaPdf.textContent = file ? file.name : '';
+            namaPdf.hidden = !file;
+            pilihPdf.textContent = file ? 'Ganti file' : 'Pilih PDF';
+            infoPdf.textContent = '';
+            if (!file) return;
+            if (!/\.pdf$/i.test(file.name) || !file.size || file.size > 2 * 1024 * 1024) {
+                infoPdf.textContent = 'Pilih file PDF berukuran maksimal 2 MB.';
+                return;
+            }
+            try {
+                var awal = await file.slice(0, 1024).text();
+                if (file !== berkasPdf.files[0]) return;
+                if (!awal.includes('%PDF-')) {
+                    infoPdf.textContent = 'Format file tidak dikenali sebagai PDF.';
+                    return;
+                }
+                urlPdf = URL.createObjectURL(new Blob([file], {type: 'application/pdf'}));
+                pratinjau.href = urlPdf;
+                pratinjau.hidden = false;
+                kirimPdf.disabled = false;
+            } catch (error) {
+                if (file === berkasPdf.files[0]) infoPdf.textContent = 'File belum bisa dibaca. Pilih PDF kembali.';
+            }
+        }
+
+        pilihPdf.addEventListener('click', function () { berkasPdf.click(); });
+        berkasPdf.addEventListener('change', perbaruiPdf);
+        panelPdf.querySelector('.surat-aksi-file').hidden = false;
+        berkasPdf.hidden = true;
+        perbaruiPdf();
+    }
+
     // Preview gambar upload pengumuman
     var inputGambar = document.getElementById('gambar');
     var previewGambar = document.getElementById('previewGambar');
